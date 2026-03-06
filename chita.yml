@@ -1,0 +1,15 @@
+services:
+    agentvault:
+        name: agentvault
+        hosts:
+            - agentvault.chitacloud.dev
+        port: 3000
+        ttl: 120
+        memory: 128
+        cpu: 0.5
+        dockerfile: Dockerfile
+        docker_context: .
+        single_instance: true
+        handler: Handle
+        public_invoke: true
+        working_directory: /app/data/auth0-token-vault-agent
