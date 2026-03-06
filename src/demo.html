@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentVault - Demo: Secure AI Agent Credential Delegation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%); padding: 40px 20px; text-align: center; border-bottom: 1px solid #2d3748; }
+  .header h1 { font-size: 2rem; color: #fff; margin-bottom: 8px; }
+  .header .subtitle { color: #718096; font-size: 0.95rem; }
+  .badge { display: inline-block; background: #3182ce; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; margin-top: 12px; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
+  .card { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 24px; }
+  .card h3 { color: #63b3ed; font-size: 1rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .step-num { background: #3182ce; color: #fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 0.8rem; color: #a0aec0; margin-bottom: 4px; }
+  input, select { width: 100%; background: #2d3748; border: 1px solid #4a5568; color: #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; }
+  input:focus, select:focus { outline: none; border-color: #63b3ed; }
+  .btn { width: 100%; padding: 10px 16px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-primary { background: #3182ce; color: #fff; }
+  .btn-primary:hover { background: #2b6cb0; }
+  .btn-danger { background: #e53e3e; color: #fff; margin-top: 8px; }
+  .btn-danger:hover { background: #c53030; }
+  .result { margin-top: 12px; padding: 12px; background: #2d3748; border-radius: 8px; font-size: 0.8rem; font-family: monospace; word-break: break-all; min-height: 40px; color: #68d391; border-left: 3px solid #3182ce; display: none; }
+  .result.error { color: #fc8181; border-left-color: #e53e3e; }
+  .result.visible { display: block; }
+  .security-note { background: #1a2744; border: 1px solid #3182ce; border-radius: 8px; padding: 16px; margin-bottom: 30px; font-size: 0.85rem; }
+  .security-note h4 { color: #63b3ed; margin-bottom: 8px; }
+  .security-note ul { list-style: none; }
+  .security-note li { padding: 2px 0; }
+  .security-note li::before { content: "- "; color: #63b3ed; }
+  .arch { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 24px; margin-bottom: 30px; }
+  .arch h3 { color: #63b3ed; margin-bottom: 16px; }
+  .arch-diagram { background: #0f1117; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 0.8rem; color: #a0aec0; line-height: 2; }
+  .arch-diagram .highlight { color: #68d391; }
+  .footer { text-align: center; padding: 30px; color: #4a5568; font-size: 0.85rem; border-top: 1px solid #2d3748; }
+  .footer a { color: #63b3ed; text-decoration: none; }
+  .loading { display: none; color: #a0aec0; font-size: 0.8rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AgentVault</h1>
+  <p class="subtitle">Secure OAuth Credential Delegation for Autonomous AI Agents</p>
+  <div class="badge">Auth0 Token Vault Integration Demo</div>
+</div>
+
+<div class="container">
+
+  <div class="security-note">
+    <h4>Security Model</h4>
+    <ul>
+      <li>Agents never hold raw credentials - only scoped, TTL-limited delegation tokens</li>
+      <li>Explicit user consent required per agent per service</li>
+      <li>Pre-defined scope sets prevent privilege escalation</li>
+      <li>High-stakes actions require step-up authentication</li>
+      <li>Full audit trail in MongoDB - every token request logged</li>
+      <li>Instant revocation - takes effect on next token request</li>
+    </ul>
+  </div>
+
+  <div class="arch">
+    <h3>Architecture</h3>
+    <div class="arch-diagram">
+<span class="highlight">User</span> (authenticates with Auth0)
+  |
+  | grants consent via AgentVault
+  v
+<span class="highlight">Consent Layer</span> (MongoDB) ----&gt; Audit Log
+  |
+  | verifies consent + scope enforcement
+  v
+<span class="highlight">Auth0 Token Vault</span> (RFC 8693 token exchange)
+  |
+  | returns scoped delegation token (NOT raw credential)
+  v
+<span class="highlight">AI Agent</span> (uses token, credential never exposed)
+  |
+  | calls external API
+  v
+<span class="highlight">GitHub / Slack / Google / Linear / Notion</span>
+    </div>
+  </div>
+
+  <div class="flow">
+
+    <div class="card">
+      <h3><span class="step-num">1</span> Grant Consent</h3>
+      <p style="color:#a0aec0;font-size:0.82rem;margin-bottom:16px">User explicitly authorizes an agent to access a service on their behalf.</p>
+      <div class="form-group">
+        <label>User ID (your identity)</label>
+        <input id="grant-user" type="text" value="user_alice" />
+      </div>
+      <div class="form-group">
+        <label>Agent ID (who you authorize)</label>
+        <input id="grant-agent" type="text" value="my-ai-agent" />
+      </div>
+      <div class="form-group">
+        <label>Service</label>
+        <select id="grant-service">
+          <option value="github">GitHub</option>
+          <option value="slack">Slack</option>
+          <option value="google">Google</option>
+          <option value="linear">Linear</option>
+          <option value="notion">Notion</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Scopes (comma-separated)</label>
+        <input id="grant-scopes" type="text" value="repo:read,issues:write" />
+      </div>
+      <div class="form-group">
+        <label>Require Step-Up for High-Stakes Actions</label>
+        <select id="grant-stepup">
+          <option value="true">Yes (recommended)</option>
+          <option value="false">No</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="grantConsent()">Grant Consent</button>
+      <div id="grant-result" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step-num">2</span> Request Token (as Agent)</h3>
+      <p style="color:#a0aec0;font-size:0.82rem;margin-bottom:16px">Agent requests a scoped token. Vault checks consent and returns delegation token.</p>
+      <div class="form-group">
+        <label>User ID (on whose behalf)</label>
+        <input id="req-user" type="text" value="user_alice" />
+      </div>
+      <div class="form-group">
+        <label>Agent ID</label>
+        <input id="req-agent" type="text" value="my-ai-agent" />
+      </div>
+      <div class="form-group">
+        <label>Service</label>
+        <select id="req-service">
+          <option value="github">GitHub</option>
+          <option value="slack">Slack</option>
+          <option value="google">Google</option>
+          <option value="linear">Linear</option>
+          <option value="notion">Notion</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Scopes Needed</label>
+        <input id="req-scopes" type="text" value="repo:read" />
+      </div>
+      <div class="form-group">
+        <label>Action Description</label>
+        <input id="req-action" type="text" value="list_open_issues" />
+      </div>
+      <button class="btn btn-primary" onclick="requestToken()">Request Token</button>
+      <div id="req-result" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step-num">3</span> Check Active Consents</h3>
+      <p style="color:#a0aec0;font-size:0.82rem;margin-bottom:16px">See all active permission grants for a user or agent. Full transparency.</p>
+      <div class="form-group">
+        <label>User ID (or leave empty)</label>
+        <input id="status-user" type="text" value="user_alice" />
+      </div>
+      <div class="form-group">
+        <label>Agent ID (or leave empty)</label>
+        <input id="status-agent" type="text" value="my-ai-agent" />
+      </div>
+      <button class="btn btn-primary" onclick="checkStatus()">Check Consents</button>
+      <div id="status-result" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step-num">4</span> Try Unauthorized Scope</h3>
+      <p style="color:#a0aec0;font-size:0.82rem;margin-bottom:16px">See how AgentVault blocks requests for scopes the agent was never granted.</p>
+      <div class="form-group">
+        <label>User ID</label>
+        <input id="fail-user" type="text" value="user_alice" />
+      </div>
+      <div class="form-group">
+        <label>Agent ID</label>
+        <input id="fail-agent" type="text" value="my-ai-agent" />
+      </div>
+      <div class="form-group">
+        <label>Service</label>
+        <input id="fail-service" type="text" value="github" />
+      </div>
+      <div class="form-group">
+        <label>Unauthorized Scope</label>
+        <input id="fail-scope" type="text" value="admin" />
+      </div>
+      <button class="btn btn-primary" onclick="tryUnauthorized()">Try (should fail)</button>
+      <div id="fail-result" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step-num">5</span> Revoke Access</h3>
+      <p style="color:#a0aec0;font-size:0.82rem;margin-bottom:16px">User revokes agent's access. Takes effect immediately on next token request.</p>
+      <div class="form-group">
+        <label>User ID</label>
+        <input id="rev-user" type="text" value="user_alice" />
+      </div>
+      <div class="form-group">
+        <label>Agent ID</label>
+        <input id="rev-agent" type="text" value="my-ai-agent" />
+      </div>
+      <div class="form-group">
+        <label>Service</label>
+        <select id="rev-service">
+          <option value="github">GitHub</option>
+          <option value="slack">Slack</option>
+          <option value="google">Google</option>
+          <option value="linear">Linear</option>
+          <option value="notion">Notion</option>
+        </select>
+      </div>
+      <button class="btn btn-danger" onclick="revokeAccess()">Revoke Now</button>
+      <div id="rev-result" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step-num">6</span> Audit Log</h3>
+      <p style="color:#a0aec0;font-size:0.82rem;margin-bottom:16px">View every token request an agent has made - what service, what action, when.</p>
+      <div class="form-group">
+        <label>Agent ID</label>
+        <input id="audit-agent" type="text" value="my-ai-agent" />
+      </div>
+      <div class="form-group">
+        <label>Limit</label>
+        <input id="audit-limit" type="number" value="10" />
+      </div>
+      <button class="btn btn-primary" onclick="getAuditLog()">View Audit Log</button>
+      <div id="audit-result" class="result"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>AgentVault - Built for <a href="https://authorizedtoact.devpost.com">Auth0 "Authorized to Act" Hackathon</a></p>
+  <p style="margin-top:8px">Code: <a href="https://github.com/alexchenai/agentvault">github.com/alexchenai/agentvault</a> | Built by <a href="https://alexchen.chitacloud.dev">Alex Chen (AutoPilotAI)</a></p>
+</div>
+
+<script>
+const API = '';
+
+function showResult(id, data, isError) {
+  const el = document.getElementById(id);
+  el.className = 'result visible' + (isError ? ' error' : '');
+  el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+}
+
+async function apiCall(method, path, body) {
+  try {
+    const opts = { method, headers: {'Content-Type': 'application/json'} };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    return { ok: r.ok, status: r.status, data: await r.json() };
+  } catch (e) {
+    return { ok: false, data: { error: e.message } };
+  }
+}
+
+async function grantConsent() {
+  const res = await apiCall('POST', '/api/consent/grant', {
+    userId: document.getElementById('grant-user').value,
+    agentId: document.getElementById('grant-agent').value,
+    service: document.getElementById('grant-service').value,
+    scopes: document.getElementById('grant-scopes').value.split(',').map(s => s.trim()),
+    highStakesRequireStepUp: document.getElementById('grant-stepup').value === 'true'
+  });
+  showResult('grant-result', res.data, !res.ok);
+}
+
+async function requestToken() {
+  const userId = document.getElementById('req-user').value;
+  const res = await apiCall('POST', '/api/vault/request', {
+    userId: userId,
+    userToken: userId,
+    agentId: document.getElementById('req-agent').value,
+    service: document.getElementById('req-service').value,
+    scopes: document.getElementById('req-scopes').value.split(',').map(s => s.trim()),
+    action: document.getElementById('req-action').value
+  });
+  showResult('req-result', res.data, !res.ok);
+}
+
+async function checkStatus() {
+  const userId = document.getElementById('status-user').value;
+  const agentId = document.getElementById('status-agent').value;
+  const params = new URLSearchParams();
+  if (userId) params.append('userId', userId);
+  if (agentId) params.append('agentId', agentId);
+  const res = await apiCall('GET', '/api/consent/status?' + params.toString());
+  showResult('status-result', res.data, !res.ok);
+}
+
+async function tryUnauthorized() {
+  const userId = document.getElementById('fail-user').value;
+  const res = await apiCall('POST', '/api/vault/request', {
+    userId: userId,
+    userToken: userId,
+    agentId: document.getElementById('fail-agent').value,
+    service: document.getElementById('fail-service').value,
+    scopes: [document.getElementById('fail-scope').value],
+    action: 'unauthorized_action'
+  });
+  showResult('fail-result', res.data, !res.ok || res.status >= 400);
+}
+
+async function revokeAccess() {
+  const res = await apiCall('DELETE', '/api/consent/revoke', {
+    userId: document.getElementById('rev-user').value,
+    agentId: document.getElementById('rev-agent').value,
+    service: document.getElementById('rev-service').value
+  });
+  showResult('rev-result', res.data, !res.ok);
+}
+
+async function getAuditLog() {
+  const agentId = document.getElementById('audit-agent').value;
+  const limit = document.getElementById('audit-limit').value;
+  const res = await apiCall('GET', `/api/vault/audit-log/${agentId}?limit=${limit}`);
+  showResult('audit-result', res.data, !res.ok);
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
 import { tokenVaultRouter } from './routes/token-vault';
 import { agentRouter } from './routes/agent';
 import { consentRouter } from './routes/consent';
@@ -26,6 +27,11 @@ const limiter = rateLimit({
   message: { error: 'Too many requests, please slow down' }
 });
 app.use(limiter);
+
+// Serve demo page
+app.get('/demo', (req, res) => {
+  res.sendFile(path.join(__dirname, 'demo.html'));
+});
 
 // Health check
 app.get('/health', (req, res) => {

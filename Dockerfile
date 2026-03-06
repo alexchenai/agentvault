@@ -8,7 +8,7 @@ RUN npm install --production=false
 COPY tsconfig.json ./
 COPY src/ ./src/
 
-RUN npm run build
+RUN npm run build && cp src/demo.html dist/demo.html
 
 EXPOSE 3000
 
