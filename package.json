@@ -1,0 +1,23 @@
+{
+  "name": "agentvault",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@auth0/ai": "^6.0.0",
+    "@auth0/auth0-api-js": "^1.4.0",
+    "@octokit/rest": "^22.0.1",
+    "@slack/web-api": "^7.14.1",
+    "anthropic": "^0.0.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "googleapis": "^171.4.0"
+  }
+}

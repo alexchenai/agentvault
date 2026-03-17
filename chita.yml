@@ -1,0 +1,19 @@
+services:
+    agentvault:
+        name: agentvault
+        hosts:
+            - agentvault.chitacloud.dev
+        port: 8080
+        ttl: 14400
+        memory: 256
+        cpu: 0.5
+        dockerfile: Dockerfile
+        docker_context: .
+        handler: Handle
+        public_invoke: true
+        files:
+            - server.js
+            - package.json
+            - package-lock.json
+            - Dockerfile
+        working_directory: /app/data/agentvault
